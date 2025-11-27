@@ -1,65 +1,150 @@
+import { getClient } from "@/lib/client";
+import { GET_POSTS } from "@/lib/queries";
+import { Container } from "@/components/ui/Container";
 import Image from "next/image";
+import Link from "next/link";
+import { Metadata } from "next";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: 'wphoto - Professional Photography Portfolio',
+  description: 'Browse professional photography portfolios and latest photo collections',
+  openGraph: {
+    title: 'wphoto - Professional Photography Portfolio',
+    description: 'Browse professional photography portfolios and latest photo collections',
+    type: 'website',
+  },
+};
+
+interface Photo {
+  id: string;
+  title: string;
+  imageUrl: string;
+}
+
+interface PostNode {
+  node: {
+    id: string;
+    title: string;
+    featuredImage?: {
+      node: {
+        sourceUrl: string;
+      };
+    };
+  };
+}
+
+interface PostsQueryResponse {
+  posts: {
+    edges: PostNode[];
+  };
+}
+
+export default async function Home() {
+  let posts: Photo[] = [];
+  try {
+    const { data } = await getClient().query<PostsQueryResponse>({ query: GET_POSTS });
+    posts = data?.posts?.edges?.map((edge) => ({
+      id: edge.node.id,
+      title: edge.node.title,
+      imageUrl: edge.node.featuredImage?.node?.sourceUrl || '/placeholder.jpg',
+    })) || [];
+  } catch (e) {
+    console.error("Failed to fetch posts:", e);
+    // Mock data for demonstration
+    posts = [
+      { id: '1', title: 'Coastal Sunrise', imageUrl: 'https://picsum.photos/seed/1/800/600' },
+      { id: '2', title: 'Mountain Vista', imageUrl: 'https://picsum.photos/seed/2/800/600' },
+      { id: '3', title: 'Urban Geometry', imageUrl: 'https://picsum.photos/seed/3/800/600' },
+      { id: '4', title: 'Desert Landscape', imageUrl: 'https://picsum.photos/seed/4/800/600' },
+      { id: '5', title: 'Forest Path', imageUrl: 'https://picsum.photos/seed/5/800/600' },
+      { id: '6', title: 'City Lights', imageUrl: 'https://picsum.photos/seed/6/800/600' },
+    ];
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="min-h-screen bg-[#1a1b26]">
+      <Container>
+        {/* Hero Section */}
+        <section className="py-20 md:py-28">
+          <div className="max-w-3xl">
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 text-[#c0caf5] leading-tight">
+              Professional Photography
+            </h1>
+            <p className="text-xl md:text-2xl text-[#9aa5ce] mb-8 leading-relaxed">
+              Capturing moments that tell stories. Explore my collection of landscapes,
+              portraits, and visual narratives.
+            </p>
+            <div className="flex gap-4">
+              <Link
+                href="/search"
+                className="px-8 py-4 bg-[#7aa2f7] text-white font-medium rounded-lg hover:bg-[#89b4f8] transition-all shadow-lg"
+              >
+                Explore Gallery
+              </Link>
+              <Link
+                href="/faq"
+                className="px-8 py-4 bg-[#414868] text-[#c0caf5] font-medium rounded-lg hover:bg-[#565f89] transition-all"
+              >
+                Learn More
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Work Section */}
+        <section className="py-16">
+          <div className="mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#c0caf5] mb-4">
+              Featured Work
+            </h2>
+            <p className="text-[#9aa5ce] text-lg">
+              Recent highlights from my photography portfolio
+            </p>
+          </div>
+
+          {/* Grid Layout */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {posts.map((photo) => (
+              <article
+                key={photo.id}
+                className="group relative bg-[#24283b] rounded-lg overflow-hidden border border-[#414868] hover:border-[#7aa2f7] transition-all"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <Image
+                    src={photo.imageUrl}
+                    alt={photo.title}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1a1b26] via-transparent opacity-60" />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-lg font-semibold text-[#c0caf5] group-hover:text-[#7aa2f7] transition-colors">
+                    {photo.title}
+                  </h3>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* About Section */}
+        <section className="py-16 border-t border-[#414868]">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#c0caf5] mb-6">
+              About My Work
+            </h2>
+            <p className="text-[#9aa5ce] text-lg leading-relaxed mb-4">
+              I&apos;m passionate about capturing the beauty in everyday moments and extraordinary scenes.
+              With over a decade of experience, I specialize in landscape, portrait, and documentary photography.
+            </p>
+            <p className="text-[#9aa5ce] text-lg leading-relaxed">
+              Each photograph is carefully composed to tell a story and evoke emotion. Browse my portfolio
+              to see the world through my lens.
+            </p>
+          </div>
+        </section>
+      </Container>
+    </main>
   );
 }
